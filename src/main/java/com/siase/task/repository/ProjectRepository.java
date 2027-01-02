@@ -1,6 +1,8 @@
 package com.siase.task.repository;
 
 import com.siase.task.entity.Project;
+import com.siase.task.entity.Task;
+import com.siase.task.enums.TaskStatus;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;

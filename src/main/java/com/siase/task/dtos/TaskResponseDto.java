@@ -1,5 +1,7 @@
 package com.siase.task.dtos;
 
-public record TaskResponseDto(Long id, String title, String description, boolean completed,Long assigneeId) {
+import com.siase.task.enums.TaskStatus;
+
+public record TaskResponseDto(Long id, String title, String description, TaskStatus status, Long assigneeId) {
 
 }

@@ -1,6 +1,7 @@
 package com.siase.task.controller;
 
 import com.siase.task.dtos.*;
+import com.siase.task.enums.TaskStatus;
 import com.siase.task.service.IProjectAccessService;
 import com.siase.task.service.IProjectService;
 import jakarta.validation.Valid;
@@ -92,13 +93,13 @@ public class ProjectController {
     public ResponseEntity<Page<TaskResponseDto>>getProjectTasks(
             @AuthenticationPrincipal Jwt jwt,
             @PathVariable @Positive Long projectId,
-            @RequestParam(required = false) Boolean completed,
+            @RequestParam(required = false) TaskStatus status,
             @RequestParam(defaultValue = "0") int pageNumber,
             @RequestParam(defaultValue = "10")int pageSize,
             @RequestParam(defaultValue = "id") String sortBy,
             @RequestParam(defaultValue = "desc") String sortDir
     ){
-        return ResponseEntity.ok(projectService.getProjectTasks(projectId,mapFromJwtToLong(jwt),pageNumber,pageSize,sortBy,sortDir,completed));
+        return ResponseEntity.ok(projectService.getProjectTasks(projectId,mapFromJwtToLong(jwt),pageNumber,pageSize,sortBy,sortDir,status));
     }
     private Long mapFromJwtToLong(Jwt jwt){
         return Long.valueOf(jwt.getSubject());

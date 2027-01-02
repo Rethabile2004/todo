@@ -6,6 +6,7 @@ import com.siase.task.entity.ProjectMember;
 import com.siase.task.entity.Task;
 import com.siase.task.entity.User;
 import com.siase.task.enums.ProjectRole;
+import com.siase.task.enums.TaskStatus;
 import com.siase.task.repository.ProjectMemberRepository;
 import com.siase.task.repository.ProjectRepository;
 import com.siase.task.repository.TaskRepository;
@@ -13,7 +14,6 @@ import com.siase.task.repository.UserRepository;
 import com.siase.task.service.IProjectAccessService;
 import com.siase.task.service.IProjectService;
 import com.siase.task.shared.constants.ApplicationConstants;
-import com.siase.task.shared.exception.TaskNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -62,12 +62,12 @@ public class ProjectServiceImpl implements IProjectService {
     @Override
     public TaskResponseDto createTaskForProject(Long project_id, Long ownerId, TaskCreateRequestDto requestDto) {
         Project project = getProjectFromRepo(project_id, ownerId);
-        Task newTask = taskRepository.save(new Task(null, requestDto.title(), requestDto.description(), false, userRepository.getReferenceById(ownerId), project,null));
+        Task newTask = taskRepository.save(new Task(null, requestDto.title(), requestDto.description(), TaskStatus.TODO, userRepository.getReferenceById(ownerId), project,null));
         return mapToDto(newTask);
     }
 
     @Override
-    public Page<TaskResponseDto> getProjectTasks(Long projectId, Long ownerId, int pageNumber, int pageSize, String sortBy, String sortDir, Boolean completed) {
+    public Page<TaskResponseDto> getProjectTasks(Long projectId, Long ownerId, int pageNumber, int pageSize, String sortBy, String sortDir, TaskStatus status) {
         Project project = getProjectFromRepo(projectId, ownerId);
 
         if (!ALLOWED_TASK_SORT_FIELDS.contains(sortBy)) {
@@ -87,9 +87,9 @@ public class ProjectServiceImpl implements IProjectService {
         Sort sort = sortDir.equalsIgnoreCase("desc") ? Sort.by(sortBy).descending() : Sort.by(sortBy).ascending();
         Pageable pageable = PageRequest.of(safePageNumber, safePageSize, sort);
 
-        Page<Task> page = completed == null
+        Page<Task> page = status == null
                 ? taskRepository.findByProjectId(projectId, pageable)
-                : taskRepository.findByProjectIdAndCompleted(projectId, completed, pageable);
+                : taskRepository.findByProjectIdAndStatus(projectId, status, pageable);
         return page.map(this::mapToDto);
     }
 
@@ -181,6 +181,6 @@ public class ProjectServiceImpl implements IProjectService {
     }
 
     private TaskResponseDto mapToDto(Task task) {
-        return new TaskResponseDto(task.getId(), task.getTitle(), task.getDescription(), task.getCompleted(),task.getAssignee()==null?null:task.getAssignee().getId());
+        return new TaskResponseDto(task.getId(), task.getTitle(), task.getDescription(), task.getStatus(),task.getAssignee()==null?null:task.getAssignee().getId());
     }
 }

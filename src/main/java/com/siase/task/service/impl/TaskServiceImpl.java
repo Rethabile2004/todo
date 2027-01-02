@@ -2,11 +2,12 @@ package com.siase.task.service.impl;
 
 import com.siase.task.dtos.AssignTaskRequestDto;
 import com.siase.task.dtos.TaskResponseDto;
+import com.siase.task.dtos.TaskStatusUpdateRequestDto;
 import com.siase.task.dtos.TaskUpdateRequestDto;
 import com.siase.task.entity.ProjectMember;
 import com.siase.task.entity.Task;
-import com.siase.task.entity.User;
 import com.siase.task.enums.ProjectRole;
+import com.siase.task.enums.TaskStatus;
 import com.siase.task.repository.ProjectMemberRepository;
 import com.siase.task.repository.TaskRepository;
 import com.siase.task.repository.UserRepository;
@@ -47,7 +48,7 @@ public class TaskServiceImpl implements ITaskService {
 
         existing.setTitle(requestDto.title());
         existing.setDescription(requestDto.description());
-        existing.setCompleted(requestDto.completed());
+        existing.setStatus(requestDto.status());
         return mapToDto(taskRepository.save(existing));
 
 
@@ -62,19 +63,6 @@ public class TaskServiceImpl implements ITaskService {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN,"Only the OWNER of this task can delete it");
 
         }
-    }
-
-    @Override
-    @Transactional
-    public TaskResponseDto markCompleted(Long userId, Long id) {
-        Task task =findTask(id);
-        boolean isOwner = membership(task, userId).getRole() == ProjectRole.OWNER;
-        boolean isAssignee = task.getAssignee() != null && task.getAssignee().getId().equals(userId);
-        if (!(isAssignee||isOwner)) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Only the OWNER or the assignee can perform this action");
-        }
-        task.setCompleted(!task.getCompleted());
-        return mapToDto(taskRepository.save(task));
     }
 
     @Override
@@ -98,8 +86,24 @@ public class TaskServiceImpl implements ITaskService {
         return mapToDto(taskRepository.save(task));
     }
 
+    @Transactional
+    @Override
+    public TaskResponseDto updateStatus(Long userId, Long taskId, TaskStatusUpdateRequestDto requestDto) {
+        Task task = findTask(taskId);
+        boolean isOwner = membership(task, userId).getRole() == ProjectRole.OWNER;
+        boolean isAssignee = task.getAssignee() != null
+                && task.getAssignee().getId().equals(userId);
+
+        if (!isOwner && !isAssignee) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN,
+                    "Only the owner or assignee can change the status");
+        }
+        task.setStatus(requestDto.status());
+        return mapToDto(task);
+    }
+
     private TaskResponseDto mapToDto(Task task){
-        return new TaskResponseDto(task.getId(), task.getTitle(), task.getDescription(), task.getCompleted(), task.getAssignee() == null ? null : task.getAssignee().getId());
+        return new TaskResponseDto(task.getId(), task.getTitle(), task.getDescription(), task.getStatus(), task.getAssignee() == null ? null : task.getAssignee().getId());
     }
     private Task findTask(Long taskId) {
         return taskRepository.findById(taskId)

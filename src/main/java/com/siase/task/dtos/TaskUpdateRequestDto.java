@@ -1,5 +1,6 @@
 package com.siase.task.dtos;
 
+import com.siase.task.enums.TaskStatus;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
@@ -12,6 +13,6 @@ public record TaskUpdateRequestDto(
         @Size(max = 255)
         String description,
         @NotNull
-        Boolean completed
+        TaskStatus status
 ) {
 }

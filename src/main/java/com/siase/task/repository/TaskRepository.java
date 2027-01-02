@@ -1,6 +1,7 @@
 package com.siase.task.repository;
 
 import com.siase.task.entity.Task;
+import com.siase.task.enums.TaskStatus;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -8,12 +9,10 @@ import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
-import java.util.Optional;
-
 public interface TaskRepository extends JpaRepository<Task,Long> {
     void deleteByProjectId(Long id);
     Page<Task> findByProjectId(Long projectId, Pageable pageable);
-    Page<Task> findByProjectIdAndCompleted(Long projectId, boolean completed, Pageable pageable);
+    Page<Task> findByProjectIdAndStatus(Long projectId, TaskStatus status, Pageable pageable);
     @Modifying
     @Query("""
        update Task t set t.assignee = null

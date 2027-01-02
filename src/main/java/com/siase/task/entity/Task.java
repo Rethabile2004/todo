@@ -1,5 +1,6 @@
 package com.siase.task.entity;
 
+import com.siase.task.enums.TaskStatus;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -18,7 +19,8 @@ public class Task {
     private String title;
     private String description;
     @Column(nullable = false)
-    private Boolean completed;
+    @Enumerated(EnumType.STRING)
+    private TaskStatus status;
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "owner_id", nullable = false)
     private User owner;

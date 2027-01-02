@@ -1,9 +1,7 @@
 package com.siase.task.controller;
 
-import com.siase.task.dtos.AssignTaskRequestDto;
-import com.siase.task.dtos.TaskCreateRequestDto;
-import com.siase.task.dtos.TaskResponseDto;
-import com.siase.task.dtos.TaskUpdateRequestDto;
+import com.siase.task.dtos.*;
+import com.siase.task.enums.TaskStatus;
 import com.siase.task.service.ITaskService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Positive;
@@ -45,11 +43,14 @@ public class TaskController {
     ) {
         return ResponseEntity.ok(service.assign(id, mapFromJwtToLong(jwt), requestDto));
     }
-    @PatchMapping("/{id}")
-    public ResponseEntity<TaskResponseDto> markCompleted(@AuthenticationPrincipal Jwt jwt, @PathVariable @Positive Long id) {
 
-        TaskResponseDto newTask = service.markCompleted(mapFromJwtToLong(jwt), id);
-        return new ResponseEntity<>(newTask, HttpStatus.OK);
+    @PatchMapping("/{id}/status")
+    public ResponseEntity<TaskResponseDto> updateStatus(
+            @AuthenticationPrincipal Jwt jwt,
+            @PathVariable @Positive Long id,
+            @RequestBody @Valid TaskStatusUpdateRequestDto requestDto
+            ){
+        return ResponseEntity.ok(service.updateStatus(mapFromJwtToLong(jwt),id,requestDto));
     }
     private Long mapFromJwtToLong(Jwt jwt){
         return Long.valueOf(jwt.getSubject());
